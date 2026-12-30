@@ -205,7 +205,7 @@ td.n{unicode-bidi:isolate;direction:ltr;font-weight:700}
 <script>
 (function(){
 'use strict';
-var KEY='daftar.ent.v1';
+var KEY='mowarid.ent.v1';
 var S={brand:{name:'المحل',color:'#1f6b4f',logo:''},suppliers:[],users:[{name:'المالك',role:'owner',pin:'1234'}],session:null,wizard:0,queue:[],months:{},__dirty:false};
 function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==='object'){S=Object.assign(S,o)}}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -476,7 +476,7 @@ function renderAll(){
 }
 
 /* ---------- 8) المزامنة بين الأجهزة ---------- */
-var SYKEY='daftar.ent.sync', SYNCBASE='https://nd-daftar-sync.wageb-eg.workers.dev';
+var SYKEY='mowarid.ent.sync', SYNCBASE='https://nd-daftar-sync.wageb-eg.workers.dev';
 var SY={code:'',key:'',rev:0,on:false,last:0};
 try{var sr=localStorage.getItem(SYKEY);if(sr)SY=Object.assign(SY,JSON.parse(sr))}catch(e){}
 function sySave(){try{localStorage.setItem(SYKEY,JSON.stringify(SY))}catch(e){}}
