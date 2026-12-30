@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دفتر الموردين — حسابات الموردين والمدفوعات</title>
+<meta name="description" content="دفتر الموردين: حسابات الموردين والفواتير والمدفوعات، مستخدمين بصلاحيات، تقارير ومقارنة، تصدير ونسخ احتياطي، رسائل واتساب، هوية المحل، وعمل بدون نت مع مزامنة.">
+<style>
+:root{--cream:#f7f2e8;--card:#fff;--ink:#1c1a17;--muted:#6f665a;--accent:#1f6b4f;--num:#a35a24;--line:#e7e0d3;--bad:#a8321f;--brand:#1f6b4f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+.top{background:var(--brand);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:56px;flex-wrap:wrap}
+.top b{font-size:15px}
+.top .who{margin-inline-start:auto;font-size:12.5px;opacity:.9}
+.top a{color:#fff;text-decoration:none;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:7px 12px;border-radius:999px}
+h1{font-size:24px;margin:20px 0 6px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14.5px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
+.panel h2{margin:0 0 12px;font-size:17px}
+.fld{display:flex;flex-direction:column;margin-bottom:10px}
+.fld>span{font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:5px}
+input,select,textarea{width:100%;height:44px;border:1px solid var(--line);border-radius:11px;padding:0 12px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
+textarea{height:auto;min-height:76px;padding:10px 12px;line-height:1.6}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.btn{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:800;font-size:14.5px;background:var(--accent);color:#fff;cursor:pointer}
+.btn.alt{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+.btn.sm{padding:7px 11px;font-size:12.5px;border-radius:9px;white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row.nav{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:none}
+.row.nav::-webkit-scrollbar{display:none}
+.row.nav .btn{flex:0 0 auto;padding:9px 13px;font-size:13px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 0 12px}
+.box{background:#faf7f0;border-radius:12px;padding:10px 12px}
+.box .l{font-size:11.5px;color:var(--muted);font-weight:800}
+.box .v{font-size:18px;font-weight:800;unicode-bidi:isolate;direction:ltr}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:right;font-size:11.5px;color:var(--muted);font-weight:800;border-bottom:1px solid var(--line);padding:6px 4px}
+td{padding:7px 4px;border-bottom:1px solid #f0ece2}
+td.n{unicode-bidi:isolate;direction:ltr;font-weight:700}
+.tw{overflow-x:auto}
+.tag{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:#f1ece0;color:var(--muted)}
+.tag.ok{background:#e8f1ec;color:var(--accent)}
+.tag.bad{background:#fdece7;color:var(--bad)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px;margin:6px 0 30px}
+.bar{flex:1;background:#dbe7e0;border-radius:6px 6px 0 0;position:relative;min-height:4px}
+.bar.now{background:var(--accent)}
+.bar span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--muted)}
+.steps{display:flex;gap:6px;margin:0 0 14px}
+.steps i{flex:1;height:6px;border-radius:99px;background:#e9e2d5}
+.steps i.on{background:var(--accent)}
+.hint{color:var(--muted);font-size:12.5px;margin:6px 0 0}
+.msg{background:#faf7f0;border-radius:12px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;margin:8px 0}
+.foot{color:var(--muted);font-size:12px;margin:22px 0 40px}
+.hide{display:none!important}
+@media (max-width:560px){.two,.three{grid-template-columns:1fr}.stat{grid-template-columns:1fr 1fr}#viewHome table tr>:nth-child(3){display:none}#stuRows td{font-size:12.5px}}
+</style></head><body>
+<div class="top"><div class="wrap"><b id="brandTop">دفتر</b><span class="who" id="who"></span><a href="./">الصفحة</a></div></div>
+<div class="wrap">
+
+<!-- شاشة الدخول -->
+<div class="panel" id="loginPanel">
+  <h2>دخول</h2>
+  <div class="two">
+    <label class="fld"><span>المستخدم</span><select id="loginUser"></select></label>
+    <label class="fld"><span>كود الدخول</span><input id="loginPin" inputmode="numeric" placeholder="1234"></label>
+  </div>
+  <div class="hint" id="loginHint"></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="loginBtn">دخول</button></div>
+</div>
+
+<!-- معالج الإعداد -->
+<div class="panel hide" id="wizardPanel">
+  <h2>إعداد المحل — <span id="wizStepNo">1</span> من 5</h2>
+  <div class="steps"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  <div id="wizBody"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn" id="wizNext">التالي</button>
+    <button class="btn alt" id="wizSkip">تخطي الباقي</button>
+  </div>
+</div>
+
+<!-- التطبيق -->
+<div id="app" class="hide">
+  <h1 id="appTitle">المحل</h1>
+  <p class="sub" id="appSub">مين ليه كام عندك، ودفعت له قد إيه.</p>
+
+  <div class="panel">
+    <div class="stat">
+      <div class="box"><div class="l">موردين</div><div class="v" id="sStudents">0</div></div>
+      <div class="box"><div class="l">فواتير الشهر</div><div class="v" id="sCollected">0</div></div>
+      <div class="box"><div class="l">إجمالي المستحق</div><div class="v" id="sLate">0</div></div>
+    </div>
+    <div class="row nav">
+      <button class="btn sm" id="tabHome">الرئيسية</button>
+      <button class="btn sm alt" id="tabStudents">الموردين</button>
+      <button class="btn sm alt" id="tabReports">التقارير</button>
+      <button class="btn sm alt" id="tabWhats">واتساب</button>
+      <button class="btn sm alt" id="tabSettings">الإعدادات</button>
+    </div>
+  </div>
+
+  <div class="panel" id="viewHome">
+    <h2>حسابات الموردين — <span id="monthLabel"></span></h2>
+    <div class="tw"><table><thead><tr><th>المورد</th><th>نوع التوريد</th><th>فواتير الشهر</th><th>مدفوع الشهر</th><th>الرصيد</th><th>إجراء</th></tr></thead><tbody id="stuRows"></tbody></table></div>
+    <p class="hint" id="homeEmpty">مفيش موردين لسه. ضيفهم من «الموردين» أو من معالج الإعداد.</p>
+    <div class="panel hide" id="amtBox" style="margin-top:14px">
+      <h3 id="amtTitle" style="margin:0 0 10px">تسجيل</h3>
+      <div class="two">
+        <label class="fld"><span>المبلغ</span><input id="amtVal" inputmode="numeric" placeholder="0"></label>
+        <label class="fld"><span>ملاحظة (اختياري)</span><input id="amtNote" placeholder="مثال: بضاعة الأسبوع"></label>
+      </div>
+      <div class="row"><button class="btn" id="amtSave">سجّل</button><button class="btn alt" id="amtCancel">إلغاء</button></div>
+      <p class="hint" id="amtErr"></p>
+    </div>
+  </div>
+
+  <div class="panel hide" id="viewStudents">
+    <h2>الموردين</h2>
+    <div class="three">
+      <label class="fld"><span>الاسم</span><input id="stName" placeholder="مثال: شركة النور للتوريدات"></label>
+      <label class="fld"><span>نوع التوريد</span><input id="stGroup" placeholder="مثال: بلاستيك"></label>
+      <label class="fld"><span>الرصيد الافتتاحي</span><input id="stFee" inputmode="numeric" placeholder="400"></label>
+    </div>
+    <label class="fld"><span>تليفون المورد</span><input id="stPhone" inputmode="tel" placeholder="01xxxxxxxxx"></label>
+    <div class="hint" id="stErr"></div>
+    <button class="btn" id="stAdd">أضف المورد</button>
+  </div>
+
+  <div class="panel hide" id="viewReports">
+    <h2>التقارير</h2>
+    <div class="stat">
+      <div class="box"><div class="l">فواتير الشهر ده</div><div class="v" id="rNow">0</div></div>
+      <div class="box"><div class="l">الشهر اللي فات</div><div class="v" id="rPrev">0</div></div>
+      <div class="box"><div class="l">التغيير</div><div class="v" id="rDelta">0%</div></div>
+    </div>
+    <div class="bars" id="rBars"></div>
+    <p class="hint">آخر 6 شهور — الشهر الحالي بالأخضر الغامق.</p>
+    <div class="tw" style="margin-top:14px"><table><thead><tr><th>نوع التوريد</th><th>موردين</th><th>فواتير الشهر</th><th>المستحق</th></tr></thead><tbody id="rGroups"></tbody></table></div>
+  </div>
+
+  <div class="panel hide" id="viewWhats">
+    <h2>رسائل واتساب</h2>
+    <div class="two">
+      <label class="fld"><span>نوع الرسالة</span><select id="wKind">
+        <option value="stmt">كشف حساب مورد</option>
+        <option value="paid">تأكيد دفعة</option>
+        <option value="remind">تذكير بسداد</option>
+      </select></label>
+      <label class="fld"><span>الطالب</span><select id="wStudent"></select></label>
+    </div>
+    <div class="msg" id="wMsg">اختار طالب عشان تجهز الرسالة.</div>
+    <div class="row"><button class="btn sm" id="wCopy">انسخ الرسالة</button><button class="btn sm alt" id="wOpen">افتح واتساب</button></div>
+  </div>
+
+  <div class="panel hide" id="viewSettings">
+    <h2>هوية المحل</h2>
+    <div class="two">
+      <label class="fld"><span>اسم المحل</span><input id="cfName" placeholder="موردين النور"></label>
+      <label class="fld"><span>اللون</span><input id="cfColor" type="color" style="padding:4px"></label>
+    </div>
+    <div class="fld"><span>اللوجو</span>
+      <div class="row" style="align-items:center;gap:10px">
+        <label class="btn alt sm" style="display:inline-flex;align-items:center;cursor:pointer">ارفع اللوجو<input id="cfLogo" type="file" accept="image/*" class="hide"></label>
+        <span class="hint" id="logoName" style="margin:0">مفيش ملف</span>
+        <img id="logoPrev" alt="" style="height:34px;border-radius:8px;border:1px solid var(--line);padding:2px" class="hide">
+      </div>
+    </div>
+    <button class="btn" id="cfSave">احفظ الهوية</button>
+
+    <h2 style="margin-top:22px">المستخدمين والصلاحيات</h2>
+    <div class="tw"><table><thead><tr><th>المستخدم</th><th>الدور</th><th>كود</th><th></th></tr></thead><tbody id="userRows"></tbody></table></div>
+    <div class="three" style="margin-top:10px">
+      <label class="fld"><span>اسم المستخدم</span><input id="uName" placeholder="اسم الموظف"></label>
+      <label class="fld"><span>الدور</span><select id="uRole"><option value="owner">مالك</option><option value="staff">موظف</option><option value="parent">محاسب (قراءة)</option></select></label>
+      <label class="fld"><span>كود</span><input id="uPin" inputmode="numeric" placeholder="1234"></label>
+    </div>
+    <label class="fld" id="uChildWrap"><span>المورد (لو الدور محاسب)</span><select id="uChild"></select></label>
+    <button class="btn alt" id="uAdd">أضف مستخدم</button>
+
+    <h2 style="margin-top:22px">تصدير ونسخة احتياطية</h2>
+    <div class="row">
+      <button class="btn sm" id="exCsv">تصدير CSV</button>
+      <button class="btn sm alt" id="exBackup">نسخة احتياطية (JSON)</button>
+      <label class="btn sm alt" style="display:inline-block;text-align:center">استرجاع نسخة<input id="imBackup" type="file" accept="application/json" class="hide"></label>
+    </div>
+    <p class="hint" id="syncNote">بياناتك على جهازك. لو النت قطع، الشغل بيكمل وبيتزامن أول ما يرجع.</p>
+
+    <h2 style="margin-top:22px">المزامنة بين الأجهزة</h2>
+    <div class="two">
+      <label class="fld"><span>كود المحل</span><input id="syCode" dir="ltr" placeholder="اضغط «كوّد جديد»"></label>
+      <label class="fld"><span>مفتاح المزامنة</span><input id="syKey" dir="ltr" type="password" placeholder="المفتاح اللي معاك"></label>
+    </div>
+    <div class="row">
+      <button class="btn sm" id="syGen">كوّد جديد</button>
+      <button class="btn sm alt" id="syOn">شغّل المزامنة</button>
+      <button class="btn sm alt" id="syNow">زامن دلوقتي</button>
+    </div>
+    <p class="hint" id="syStat">المزامنة مقفولة. البيانات بتفضل على جهازك لحد ما تشغّلها.</p>
+  </div>
+</div>
+<p class="foot">دفتر الموردين — حسابات الموردين والمدفوعات. البيانات على جهازك، ومفيش حساب سحابي مطلوب.</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='daftar.ent.v1';
+var S={brand:{name:'المحل',color:'#1f6b4f',logo:''},suppliers:[],users:[{name:'المالك',role:'owner',pin:'1234'}],session:null,wizard:0,queue:[],months:{},__dirty:false};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==='object'){S=Object.assign(S,o)}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function fmt(n){return (Math.round(n*100)/100).toLocaleString('en-US')}
+function nowM(){var d=new Date();return d.getFullYear()+'-'+d.getMonth()}
+function mLabel(){var d=new Date();return d.toLocaleDateString('ar-EG',{month:'long',year:'numeric'})}
+function q(sel){return document.querySelector(sel)}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function can(what){var r=S.session&&S.session.role;if(!r)return false;if(r==='owner')return true;if(r==='staff')return ['attendance','students'].indexOf(what)>=0;if(r==='parent')return what==='home';return false}
+
+/* ---------- 1) حسابات وصلاحيات ---------- */
+function renderUsers(){
+  var tb=q('#userRows');tb.innerHTML='';
+  S.users.forEach(function(u,i){
+    var tr=el('tr');
+    tr.appendChild(el('td',null,u.name));
+    tr.appendChild(el('td',null,{owner:'مالك',staff:'موظف',parent:'ولي أمر'}[u.role]||u.role));
+    tr.appendChild(el('td','n',u.pin.replace(/.(?=.)/g,'•')));
+    var td=el('td');var b=el('button','btn sm alt','حذف');
+    b.onclick=function(){if(S.users.length<2)return;S.users.splice(i,1);save();renderAll()};
+    td.appendChild(b);tr.appendChild(td);tb.appendChild(tr);
+  });
+}
+function fillLogin(){
+  var s=q('#loginUser');s.innerHTML='';
+  S.users.forEach(function(u,i){var o=el('option',null,u.name+' — '+({owner:'مالك',staff:'موظف',parent:'ولي أمر'}[u.role]||u.role));o.value=i;s.appendChild(o)});
+  q('#loginHint').textContent='كود المالك الافتراضي 1234 — غيّره من الإعدادات.';
+}
+q('#loginBtn').onclick=function(){
+  var i=+q('#loginUser').value,pin=q('#loginPin').value.trim();
+  var u=S.users[i];
+  if(!u||u.pin!==pin){q('#loginHint').textContent='الكود غلط. جرب تاني.';return}
+  S.session={name:u.name,role:u.role,child:u.child||null};save();
+  q('#loginPanel').classList.add('hide');
+  if(!S.wizard){q('#wizardPanel').classList.remove('hide');renderWizard()}
+  q('#app').classList.remove('hide');
+  renderAll();
+};
+
+/* ---------- 7) معالج إعداد أول مرة ---------- */
+var WIZ=[
+ {t:'اسم المحل',f:function(){return '<label class="fld"><span>اسم المحل</span><input id="w1" value="'+esc(S.brand.name)+'"></label>'}},
+ {t:'اللون واللوجو',f:function(){return '<div class="two"><label class="fld"><span>اللون</span><input id="w2" type="color" value="'+S.brand.color+'"></label><div class="fld"><span>اللوجو</span><div class="row" style="align-items:center;gap:10px"><label class="btn alt sm" style="display:inline-flex;align-items:center;cursor:pointer">ارفع اللوجو<input id="w2b" type="file" accept="image/*" class="hide"></label><span class="hint" id="w2bName" style="margin:0">مفيش ملف</span><img id="w2bPrev" alt="" class="hide" style="height:34px;border-radius:8px;border:1px solid var(--line);padding:2px"></div></div></div>'}},
+ {t:'أنواع التوريد',f:function(){return '<div class="two"><label class="fld"><span>نوع التوريد</span><input id="w3" placeholder="بلاستيك"></label><label class="fld"><span>الرصيد الافتتاحي</span><input id="w3b" inputmode="numeric" placeholder="400"></label></div>'}},
+ {t:'أول مورد',f:function(){return '<div class="two"><label class="fld"><span>اسم المورد</span><input id="w4" placeholder="يوسف أحمد"></label><label class="fld"><span>تليفون المورد</span><input id="w4b" inputmode="tel" placeholder="01xxxxxxxxx"></label></div>'}},
+ {t:'رسائل واتساب',f:function(){return '<p class="hint">جهّزنا 3 رسائل جاهزة: كشف حساب، تأكيد دفعة، تذكير بسداد. تعدّلهم من تبويب «واتساب» في أي وقت.</p><label class="fld"><span>تأكيد</span><select id="w5"><option value="1">تمام، جاهز</option></select></label>'}}
+];
+var wizData={};
+function renderWizard(){
+  q('#wizStepNo').textContent=String(S.wizard+1);
+  q('#wizBody').innerHTML=WIZ[S.wizard].f();
+  var lf=q('#w2b');
+  if(lf){lf.onchange=function(){var f=lf.files&&lf.files[0];var nm=q('#w2bName');if(nm)nm.textContent=f?f.name:'مفيش ملف';if(f){var rd=new FileReader();rd.onload=function(){var pv=q('#w2bPrev');if(pv){pv.src=rd.result;pv.classList.remove('hide')}};rd.readAsDataURL(f)}}}
+  var bars=q('#wizardPanel').querySelectorAll('.steps i');
+  for(var i=0;i<bars.length;i++)bars[i].className=i<=S.wizard?'on':'';
+}
+q('#wizNext').onclick=function(){
+  if(S.wizard===0){S.brand.name=(q('#w1').value||'').trim()||S.brand.name}
+  if(S.wizard===1){S.brand.color=q('#w2').value;var f=q('#w2b').files[0];if(f){var r=new FileReader();r.onload=function(){S.brand.logo=r.result;save();paintBrand()};r.readAsDataURL(f)}}
+  if(S.wizard===2){wizData.group=(q('#w3').value||'').trim();wizData.fee=parseFloat(q('#w3b').value)||0}
+  if(S.wizard===3){var n=(q('#w4').value||'').trim();if(n){S.suppliers.push({name:n,kind:wizData.group||'عام',open:wizData.fee||0,phone:(q('#w4b').value||'').trim(),inv:{},pay:{},upd:Date.now()}) ;wizData.done=true;S.__dirty=true}}
+  if(S.wizard===4){S.wizard=1;save();q('#wizardPanel').classList.add('hide');renderAll();return}
+  S.wizard++;save();paintBrand();renderWizard();renderAll();
+};
+q('#wizSkip').onclick=function(){S.wizard=1;save();q('#wizardPanel').classList.add('hide');renderAll()};
+
+/* ---------- 5) هوية العميل ---------- */
+function paintBrand(){
+  document.documentElement.style.setProperty('--brand',S.brand.color);
+  q('#brandTop').textContent=S.brand.name;
+  q('#appTitle').textContent=S.brand.name;
+  if(S.brand.logo){q('#brandTop').innerHTML='<img src="'+S.brand.logo+'" alt="" style="height:22px;vertical-align:-5px;margin-inline-end:6px">'+esc(S.brand.name)}
+  q('#cfName').value=S.brand.name;q('#cfColor').value=S.brand.color;
+  if(S.brand.logo){var lp=q('#logoPrev');if(lp){lp.src=S.brand.logo;lp.classList.remove('hide');q('#logoName').textContent='اللوجو محفوظ'}}
+  document.title=S.brand.name+' — دفتر';
+}
+q('#cfLogo').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  q('#logoName').textContent=f.name;
+  var r=new FileReader();
+  r.onload=function(){S.brand.logo=r.result;save();paintBrand();q('#logoPrev').src=r.result;q('#logoPrev').classList.remove('hide')};
+  r.readAsDataURL(f);
+};
+q('#cfSave').onclick=function(){
+  S.brand.name=(q('#cfName').value||'').trim()||S.brand.name;
+  S.brand.color=q('#cfColor').value;save();paintBrand();
+};
+
+/* ---------- موردين + فواتير + مدفوعات ---------- */
+q('#stAdd').onclick=function(){
+  var n=(q('#stName').value||'').trim(),g=(q('#stGroup').value||'').trim(),f=parseFloat(q('#stFee').value),p=(q('#stPhone').value||'').trim();
+  if(!n){q('#stErr').textContent='اكتب اسم المورد.';return}
+  if(q('#stFee').value!=='' && !(f>=0)){q('#stErr').textContent='الرصيد لازم رقم (ممكن يكون صفر).';return}
+  S.suppliers.push({name:n,kind:g||'عام',open:(f>0?f:0),phone:p,inv:{},pay:{},upd:Date.now()});S.__dirty=true;
+  q('#stErr').textContent='';q('#stName').value='';q('#stGroup').value='';q('#stFee').value='';q('#stPhone').value='';
+  save();syncNow(true);renderAll();
+};
+function bal(s){var t=s.open||0;Object.keys(s.inv||{}).forEach(function(k){t+=s.inv[k]||0});Object.keys(s.pay||{}).forEach(function(k){t-=s.pay[k]||0});return t}
+var amtState={i:null,kind:'inv'};
+function openAmt(i,kind){
+  if(!can('students'))return;
+  amtState.i=i;amtState.kind=kind;
+  q('#amtTitle').textContent=(kind==='inv'?'فاتورة لمورد: ':'دفعة لمورد: ')+S.suppliers[i].name;
+  q('#amtVal').value='';q('#amtNote').value='';
+  q('#amtBox').classList.remove('hide');q('#amtVal').focus();
+}
+q('#amtSave').onclick=function(){
+  var v=parseFloat(q('#amtVal').value);
+  if(!(v>0)){q('#amtErr').textContent='اكتب مبلغ أكبر من صفر.';return}
+  var s=S.suppliers[amtState.i],m=nowM();
+  if(amtState.kind==='inv'){s.inv=s.inv||{};s.inv[m]=(s.inv[m]||0)+v}
+  else{s.pay=s.pay||{};s.pay[m]=(s.pay[m]||0)+v}
+  s.upd=Date.now();S.__dirty=true;q('#amtErr').textContent='';
+  q('#amtBox').classList.add('hide');save();syncNow(true);renderAll();
+};
+q('#amtCancel').onclick=function(){q('#amtBox').classList.add('hide')};
+function renderStudents(){
+  var tb=q('#stuRows');tb.innerHTML='';
+  var m=nowM();
+  S.suppliers.forEach(function(s,idx){
+    var tr=el('tr');
+    tr.appendChild(el('td',null,s.name));
+    tr.appendChild(el('td',null,s.kind||'—'));
+    tr.appendChild(el('td','n',fmt(s.inv&&s.inv[m]?s.inv[m]:0)));
+    tr.appendChild(el('td','n',fmt(s.pay&&s.pay[m]?s.pay[m]:0)));
+    var b=bal(s);
+    var bd=el('td');bd.appendChild(el('span','tag '+(b>0?'bad':'ok'),fmt(b)));tr.appendChild(bd);
+    var ad=el('td');
+    var b1=el('button','btn sm alt','+ فاتورة');b1.onclick=function(){openAmt(idx,'inv')};
+    var b2=el('button','btn sm','+ دفعة');b2.onclick=function(){openAmt(idx,'pay')};
+    ad.appendChild(b1);ad.appendChild(document.createTextNode(' '));ad.appendChild(b2);
+    tr.appendChild(ad);
+    tb.appendChild(tr);
+  });
+  q('#homeEmpty').style.display=S.suppliers.length?'none':'block';
+  var inv=0,pay=0,due=0;
+  S.suppliers.forEach(function(s){inv+=s.inv&&s.inv[m]?s.inv[m]:0;pay+=s.pay&&s.pay[m]?s.pay[m]:0;due+=bal(s)});
+  q('#sStudents').textContent=S.suppliers.length;
+  q('#sCollected').textContent=fmt(inv);
+  q('#sLate').textContent=fmt(due);
+  q('#monthLabel').textContent=mLabel();
+}
+
+/* ---------- 2) تقارير ---------- */
+function renderReports(){
+  var d=new Date(),now=d.getFullYear()+'-'+d.getMonth();
+  var pm=new Date(d.getFullYear(),d.getMonth()-1,1),prev=pm.getFullYear()+'-'+pm.getMonth();
+  function tot(k,f){var t=0;S.suppliers.forEach(function(s){var o=s[f]||{};t+=o[k]||0});return t}
+  var nowT=tot(now,'inv'),prevT=tot(prev,'inv');
+  q('#rNow').textContent=fmt(nowT);q('#rPrev').textContent=fmt(prevT);
+  var dl=prevT>0?Math.round((nowT-prevT)/prevT*100):(nowT>0?100:0);
+  q('#rDelta').textContent=(dl>=0?'+':'')+dl+'%';
+  var bars=q('#rBars');bars.innerHTML='';
+  var max=1,vals=[];
+  for(var i=5;i>=0;i--){
+    var dd=new Date(d.getFullYear(),d.getMonth()-i,1),k=dd.getFullYear()+'-'+dd.getMonth();
+    var v=tot(k,'inv');vals.push({k:k,v:v,label:dd.toLocaleDateString('ar-EG',{month:'short'}),now:i===0});
+    if(v>max)max=v;
+  }
+  vals.forEach(function(o){
+    var b=el('div','bar'+(o.now?' now':''));
+    b.style.height=Math.max(4,Math.round(o.v/max*100))+'%';
+    b.title=o.label+': '+fmt(o.v);
+    b.appendChild(el('span',null,o.label));
+    bars.appendChild(b);
+  });
+  var g={};
+  S.suppliers.forEach(function(s){
+    var k=s.kind||'عام';
+    g[k]=g[k]||{n:0,inv:0,pay:0,due:0};
+    g[k].n++;g[k].inv+=(s.inv&&s.inv[now])||0;g[k].pay+=(s.pay&&s.pay[now])||0;g[k].due+=bal(s);
+  });
+  var tb=q('#rGroups');tb.innerHTML='';
+  Object.keys(g).forEach(function(k){
+    var tr=el('tr');
+    tr.appendChild(el('td',null,k));tr.appendChild(el('td','n',String(g[k].n)));
+    tr.appendChild(el('td','n',fmt(g[k].inv)));tr.appendChild(el('td','n',fmt(g[k].due)));
+    tb.appendChild(tr);
+  });
+  var mp=tot(now,'pay'),pp=tot(prev,'pay');
+  if(q('#rPay')){q('#rPay').textContent=fmt(mp);q('#rPayPrev').textContent=fmt(pp)}
+}
+
+/* ---------- 4) واتساب ---------- */
+function msgFor(kind,s){
+  var n=s?s.name:'',b=S.brand.name,b2=s?fmt(bal(s)):'';
+  if(kind==='stmt')return 'كشف حساب — '+b+'\nالمورد: '+n+'\nالشهر: '+mLabel()+'\nفواتير الشهر: '+(s?fmt((s.inv&&s.inv[nowM()])||0):'')+' جنيه\nمدفوع الشهر: '+(s?fmt((s.pay&&s.pay[nowM()])||0):'')+' جنيه\nالرصيد المستحق: '+b2+' جنيه';
+  if(kind==='paid')return 'تأكيد دفعة — '+b+'\nاستلمنا منك دفعة لمورد '+n+'.\nالرصيد بعد الدفعة: '+b2+' جنيه.\nشكراً.';
+  return 'تذكير — '+b+'\nعلى مورد '+n+' رصيد '+b2+' جنيه.\nلو فيه دفعة في الطريق قولّنا، ولو محتاج كشف حساب ابعت.';
+}
+function renderWhats(){
+  var s=q('#wStudent');s.innerHTML='';
+  S.suppliers.forEach(function(st,i){var o=el('option',null,st.name);o.value=i;s.appendChild(o)});
+  updateMsg();
+}
+function updateMsg(){
+  var i=+q('#wStudent').value,st=S.suppliers[i];
+  q('#wMsg').textContent=st?msgFor(q('#wKind').value,st):'اختار مورد عشان تجهز الرسالة.';
+}
+q('#wKind').onchange=updateMsg;q('#wStudent').onchange=updateMsg;
+q('#wCopy').onclick=function(){var t=q('#wMsg').textContent;if(navigator.clipboard)navigator.clipboard.writeText(t);q('#wCopy').textContent='اتنسخت ✓';setTimeout(function(){q('#wCopy').textContent='انسخ الرسالة'},1200)};
+q('#wOpen').onclick=function(){
+  var i=+q('#wStudent').value,st=S.suppliers[i];if(!st)return;st.upd=Date.now();S.__dirty=true;
+  var ph=(st.phone||'').replace(/[^0-9]/g,'');if(ph.indexOf('0')===0)ph='20'+ph.slice(1);
+  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(q('#wMsg').textContent),'_blank');
+};
+
+/* ---------- 3) تصدير ونسخ احتياطي ---------- */
+function dl(name,text,type){
+  var a=document.createElement('a');
+  a.href='data:'+(type||'text/csv')+';charset=utf-8,'+encodeURIComponent(text);
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+q('#exCsv').onclick=function(){
+  var m=nowM(),rows=[['المورد','نوع التوريد','الرصيد الافتتاحي','فواتير الشهر','مدفوع الشهر','الرصيد','تليفون']];
+  S.suppliers.forEach(function(s){rows.push([s.name,s.kind||'',s.open||0,(s.inv&&s.inv[m])||0,(s.pay&&s.pay[m])||0,bal(s),s.phone||''])});
+  dl('mowarid.csv','\ufeff'+rows.map(function(r){return r.join(',')}).join('\n'));
+};
+q('#exBackup').onclick=function(){dl('daftar-backup.json',JSON.stringify(S),'application/json')};
+q('#imBackup').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{var o=JSON.parse(r.result);if(!o||!Array.isArray(o.suppliers))throw 0;
+      o.session=S.session;o.wizard=1;S=o;save();paintBrand();renderAll();
+      q('#syncNote').textContent='اترجعت النسخة: '+S.suppliers.length+' مورد.';
+    }catch(err){q('#syncNote').textContent='الملف مش نسخة دفتر صحيحة.'}
+  };
+  r.readAsText(f);
+};
+
+/* ---------- 6) بدون نت + مزامنة ---------- */
+function paintSync(){
+  var n=S.queue.length;
+  q('#syncNote').textContent=navigator.onLine
+    ? (n?('متزامن — '+n+' تغيير اترفع.'):'متصل. مفيش تغييرات معلّقة.')
+    : ('مفيش نت — '+n+' تغيير محفوظ على الجهاز وهيتزامن لما النت يرجع.');
+}
+window.addEventListener('online',function(){S.queue=[];save();paintSync()});
+window.addEventListener('offline',paintSync);
+
+/* ---------- tabs ---------- */
+var TABS=[['#tabHome','#viewHome'],['#tabStudents','#viewStudents'],['#tabReports','#viewReports'],['#tabWhats','#viewWhats'],['#tabSettings','#viewSettings']];
+TABS.forEach(function(t){
+  q(t[0]).onclick=function(){
+    TABS.forEach(function(x){q(x[1]).classList.add('hide');q(x[0]).classList.add('alt')});
+    q(t[1]).classList.remove('hide');q(t[0]).classList.remove('alt');
+  };
+});
+q('#uRole').onchange=function(){fillChild()};
+q('#uAdd').onclick=function(){
+  var n=(q('#uName').value||'').trim(),r=q('#uRole').value,p=(q('#uPin').value||'').trim();
+  if(!n||p.length<4)return;
+  var ch=r==='parent'?q('#uChild').value:null;
+  S.users.push({name:n,role:r,pin:p,child:ch});save();q('#uName').value='';q('#uPin').value='';renderAll();fillLogin();
+};
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function fillChild(){
+  var s=q('#uChild');if(!s)return;s.innerHTML='';
+  S.suppliers.forEach(function(st){var o=el('option',null,st.name);o.value=st.name;s.appendChild(o)});
+  q('#uChildWrap').style.display=q('#uRole').value==='parent'?'flex':'none';
+}
+function renderAll(){
+  paintBrand();fillChild();renderUsers();fillLogin();renderStudents();renderReports();renderWhats();paintSync();
+  q('#who').textContent=S.session?S.session.name:'';
+  if(S.session&&S.session.role==='parent'){q('#tabSettings').classList.add('hide')}else{q('#tabSettings').classList.remove('hide')}
+}
+
+/* ---------- 8) المزامنة بين الأجهزة ---------- */
+var SYKEY='daftar.ent.sync', SYNCBASE='https://nd-daftar-sync.wageb-eg.workers.dev';
+var SY={code:'',key:'',rev:0,on:false,last:0};
+try{var sr=localStorage.getItem(SYKEY);if(sr)SY=Object.assign(SY,JSON.parse(sr))}catch(e){}
+function sySave(){try{localStorage.setItem(SYKEY,JSON.stringify(SY))}catch(e){}}
+function syStat(t,bad){var n=q('#syStat');if(!n)return;n.textContent=t;n.style.color=bad?'#a33':'#5b6b63'}
+function payload(){return {brand:S.brand,suppliers:S.suppliers,months:S.months||{}}}
+function syUrl(extra){return SYNCBASE+'/sync/'+encodeURIComponent(SY.code)+'?key='+encodeURIComponent(SY.key)+(extra||'')}
+function mergeInto(local,remote){
+  if(!remote||!Array.isArray(remote.suppliers))return false;
+  var changed=false, by={};
+  (local.suppliers||[]).forEach(function(s){by[s.name]=s});
+  remote.suppliers.forEach(function(rs){
+    if(!rs||!rs.name)return;
+    var ls=by[rs.name];
+    if(!ls){local.suppliers.push(rs);by[rs.name]=rs;changed=true;return}
+    if((rs.upd||0)>(ls.upd||0)){
+      ['kind','open','phone'].forEach(function(k){if(rs[k]!==undefined)ls[k]=rs[k]});
+      ls.upd=rs.upd||0;
+      ls.inv=Object.assign({},ls.inv||{},rs.inv||{});
+      ls.pay=Object.assign({},ls.pay||{},rs.pay||{});
+      changed=true;
+    }else{
+      ['inv','pay'].forEach(function(k){
+        var r=rs[k]||{}, l=ls[k]||{};
+        Object.keys(r).forEach(function(m){ if(l[m]===undefined){l[m]=r[m];changed=true} });
+        ls[k]=l;
+      });
+    }
+  });
+  if(remote.months)local.months=Object.assign({},remote.months,local.months||{});
+  return changed;
+}
+function syncNow(quiet){
+  if(!SY.on||!SY.code||!SY.key){if(!quiet)syStat('المزامنة مقفولة — اكتب الكود والمفتاح واضغط «شغّل المزامنة».',true);return Promise.resolve(false)}
+  return fetch(syUrl(),{cache:'no-store'}).then(function(g){
+    if(g.status===403){syStat('المفتاح غلط. راجع مفتاح المزامنة.',true);return false}
+    if(!g.ok){syStat('السيرفر رد '+g.status+'. هحاول تاني بعد شوية.',true);return false}
+    return g.json().then(function(r){
+      var changed=mergeInto(S,r.data), dirty=S.__dirty===true;
+      var put=function(rev){
+        return fetch(syUrl(),{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({rev:rev,data:payload()})});
+      };
+      if(!changed&&!dirty){
+        SY.last=Date.now();sySave();syStat('متزامن — آخر مرة '+new Date(SY.last).toLocaleTimeString('ar-EG')+'.',false);
+        return true;
+      }
+      return put(r.rev).then(function(p){
+        if(p.status!==409)return p;
+        return fetch(syUrl(),{cache:'no-store'}).then(function(g2){return g2.json()}).then(function(r2){
+          mergeInto(S,r2.data);
+          return put(r2.rev);
+        });
+      }).then(function(p){
+        if(p.ok){return p.json().then(function(pr){SY.rev=pr.rev;S.__dirty=false;save();SY.last=Date.now();sySave();renderAll();
+          syStat('متزامن — آخر مرة '+new Date(SY.last).toLocaleTimeString('ar-EG')+'.',false);return true})}
+        syStat('الرفع مروحش ('+p.status+'). هحاول تاني.',true);return false;
+      });
+    });
+  }).catch(function(){syStat('مفيش نت دلوقتي. الشغل محفوظ على الجهاز وهيتزامن لما يرجع.',true);return false});
+}
+function fillSyChild(){
+  var s=q('#syChild');if(!s)return;s.innerHTML='';
+  S.suppliers.forEach(function(st){var o=el('option',null,st.name);o.value=st.name;s.appendChild(o)});
+}
+function paintSync(){
+  if(q('#syCode'))q('#syCode').value=SY.code;
+  if(q('#syKey'))q('#syKey').value=SY.key;
+  fillSyChild();
+  if(SY.on&&SY.code&&SY.key)syStat(SY.last?('متزامن — آخر مرة '+new Date(SY.last).toLocaleTimeString('ar-EG')+'.'):'المزامنة شغالة.',false);
+}
+function randCode(n){var a='abcdefghijkmnpqrstuvwxyz23456789',s='';for(var i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+if(q('#syGen'))q('#syGen').onclick=function(){SY.code='nd'+randCode(20);sySave();paintSync();syStat('الكود اتولد: '+SY.code+' — انسخه على الجهاز التاني مع المفتاح.',false)};
+if(q('#syOn'))q('#syOn').onclick=function(){
+  SY.code=(q('#syCode').value||'').trim();SY.key=(q('#syKey').value||'').trim();SY.on=!!(SY.code&&SY.key);
+  sySave();S.__dirty=true;save();
+  if(!SY.on){syStat('الكود والمفتاح مطلوبين.',true);return}
+  syStat('بجرّب المزامنة…',false);syncNow(true);
+};
+if(q('#syNow'))q('#syNow').onclick=function(){syncNow(false)};
+setInterval(function(){if(SY.on)syncNow(true)},15000);
+window.addEventListener('online',function(){if(SY.on)syncNow(true)});
+
+
+
+load();paintBrand();renderAll();
+if(S.session){q('#loginPanel').classList.add('hide');q('#app').classList.remove('hide');if(!S.wizard){q('#wizardPanel').classList.remove('hide');renderWizard()}}
+window.__mowarid={S:S,renderAll:renderAll,msgFor:msgFor,bal:bal};
+})();
+</script>
+</body></html>
